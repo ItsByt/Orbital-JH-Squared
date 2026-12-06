@@ -27,6 +27,7 @@ import ModuleWarningTooltip from "./ModuleWarningTooltip";
 import { usePrereqEvaluator } from "@/hooks/PlannerHooks/usePrereqEvaluator";
 import { useFocusModeContext } from "@/context/FocusModeContext";
 import GradeSelector from "./GradeSelector";
+import DegreeSelector from "./DegreeSelector";
 
 interface ModuleBlockProps {
     module: PlannerModule;
@@ -274,6 +275,11 @@ export default function ModuleBlock({ module, semesterKey, index }: ModuleBlockP
                     <span className="text-[10px] font-medium leading-[1.2] text-black/90 line-clamp-2 pr-2">
                         {module.title}
                     </span>
+
+                    <DegreeSelector
+                        moduleCode={module.moduleCode}
+                        currentAssignment={module.degreeAssignment}
+                    />
 
                     <div className="mt-2 flex justify-between items-center">
                         <span className="text-[10px] font-medium text-white/70">

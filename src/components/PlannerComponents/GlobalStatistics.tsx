@@ -1,11 +1,16 @@
 import { useMemo } from "react";
 import { GraduationCap, BookOpen, Stamp } from "lucide-react";
 import { usePlannerStore } from "@/store/usePlannerStore";
-import { calculateStatistics } from "@/utils/plannerUtils/gpaCalculator";
+import { calculateGpaSummaries, calculateStatistics } from "@/utils/plannerUtils/gpaCalculator";
 import { EXEMPTION_KEY } from "@/utils/plannerUtils/semesterKeyUtils";
 
 export default function GlobalStatistics() {
     const board = usePlannerStore((state) => state.board);
+    const settings = usePlannerStore((state) => state.settings);
+    const gpaSummaries = useMemo(
+        () => calculateGpaSummaries(Object.values(board).flat(), settings),
+        [board, settings]
+    );
 
     const stats = useMemo(() => {
         const allModules = Object.values(board).flat();
@@ -28,22 +33,24 @@ export default function GlobalStatistics() {
     return (
         <div className="flex flex-wrap items-center gap-4 bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-lg p-3 shadow-sm transition-colors">
             {/* GPA Display */}
-            <div className="flex items-center gap-3 px-3">
-                <div className="bg-[#56A58B]/15 dark:bg-[#56A58B]/20 p-2 rounded-md text-[#408069] dark:text-[#56A58B]">
-                    <GraduationCap className="h-5 w-5" />
+            {gpaSummaries.map(({ id, name, gpa }) => (
+                <div key={id} className="flex items-center gap-3 px-3 min-w-0">
+                    <div className="bg-[#56A58B]/15 dark:bg-[#56A58B]/20 p-2 rounded-md text-[#408069] dark:text-[#56A58B]">
+                        <GraduationCap className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0 max-w-48">
+                        <p className="text-[10px] uppercase font-bold tracking-wider text-zinc-500 dark:text-zinc-500 break-words">
+                            {name ? `${name} Cumulative GPA` : "Cumulative GPA"}
+                        </p>
+                        <p
+                            data-testid={id === "overall" ? "global-gpa" : `global-gpa-${id}`}
+                            className="text-lg font-bold text-zinc-900 dark:text-zinc-100 leading-tight"
+                        >
+                            {gpa !== null ? gpa.toFixed(2) : id === "overall" ? "0.00" : "—"}
+                        </p>
+                    </div>
                 </div>
-                <div>
-                    <p className="text-[10px] uppercase font-bold tracking-wider text-zinc-500 dark:text-zinc-500">
-                        Cumulative GPA
-                    </p>
-                    <p
-                        data-testid="global-gpa"
-                        className="text-lg font-bold text-zinc-900 dark:text-zinc-100 leading-tight"
-                    >
-                        {stats.gpa !== null ? stats.gpa.toFixed(2) : "0.00"}
-                    </p>
-                </div>
-            </div>
+            ))}
 
             {/* Vertical Divider */}
             <div className="w-px h-10 bg-zinc-200 dark:bg-zinc-800 hidden sm:block" />

@@ -27,6 +27,7 @@ export function buildPlannerModule(
         hidePreReqWarning: false,
         isCustom: false,
         grade: undefined,
+        degreeAssignment: "both",
     };
 }
 
@@ -45,6 +46,7 @@ export function formatToPlannerModule(row: SavedPlannerRow): PlannerModule {
         hidePreReqWarning: row.hide_pre_req_warning,
         isCustom: row.is_custom,
         grade: row.grade ?? undefined,
+        degreeAssignment: row.degree_assignment ?? "both",
     };
 }
 
@@ -68,6 +70,7 @@ export function formatForPlannerDatabase(
         hide_pre_req_warning: module.hidePreReqWarning,
         is_custom: module.isCustom,
         grade: module.grade ?? null,
+        degree_assignment: module.degreeAssignment ?? "both",
     };
 }
 
@@ -90,6 +93,7 @@ export function buildCustomPlannerModule(
         hidePreReqWarning: true, // Hide warnings for custom modules
         isCustom: true,
         grade: undefined,
+        degreeAssignment: "both",
     };
 }
 

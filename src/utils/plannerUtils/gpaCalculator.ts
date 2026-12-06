@@ -1,4 +1,4 @@
-import type { PlannerModule } from "@/types";
+import type { DegreeId, PlannerModule, PlannerSettings } from "@/types";
 import { GRADE_DICTIONARY } from "@/config/grades";
 
 export interface GPAResult {
@@ -8,13 +8,17 @@ export interface GPAResult {
     suUsedCount: number;
 }
 
-export function calculateStatistics(modules: PlannerModule[]): GPAResult {
+export function calculateStatistics(modules: PlannerModule[], degree?: DegreeId): GPAResult {
     let totalQualityPoints = 0; // Numerator: (Grade * Credits)
     let gpaAttemptedUnits = 0; // Denominator: Credits that impact GPA
     let totalCompletedUnits = 0; // Credits that count towards graduation
     let suUsedCount = 0;
 
     modules.forEach((mod) => {
+        // Single-degree mode ignores saved assignments without changing them.
+        const assignment = mod.degreeAssignment ?? "both";
+        if (degree && assignment !== "both" && assignment !== degree) return;
+
         // If excluded by user, skip entirely
         if (mod.excludeFromTotal) return;
 
@@ -53,4 +57,16 @@ export function calculateStatistics(modules: PlannerModule[]): GPAResult {
         gpaAttemptedUnits,
         suUsedCount,
     };
+}
+
+export function calculateGpaSummaries(modules: PlannerModule[], settings: PlannerSettings) {
+    if (settings.gpaTrackingMode === "single") {
+        return [{ id: "overall", name: null, gpa: calculateStatistics(modules).gpa }];
+    }
+
+    return (["degree1", "degree2"] as const).map((degree) => ({
+        id: degree,
+        name: degree === "degree1" ? settings.degree1Name : settings.degree2Name,
+        gpa: calculateStatistics(modules, degree).gpa,
+    }));
 }

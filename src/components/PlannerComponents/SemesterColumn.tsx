@@ -10,6 +10,7 @@ import { clearPlannerColumnDBBySemesterKey } from "@/services/plannerDB";
 import ModuleBlock from "./ModuleBlock";
 import AddCourseModal from "./AddCourseModal";
 import { calculateStatistics } from "@/utils/plannerUtils/gpaCalculator";
+import GpaSummary from "./GpaSummary";
 
 interface SemesterColumnProps {
     title: string; //Format: Semester 1
@@ -145,11 +146,9 @@ export default function SemesterColumn({
                         </div>
 
                         {/* Line 2: GPA */}
-                        {stats.gpa !== null && (
-                            <div className="text-xs font-bold text-[#56A58B]">
-                                GPA: {stats.gpa.toFixed(2)}
-                            </div>
-                        )}
+                        <div className="text-xs">
+                            <GpaSummary modules={modules} testId={`semester-gpa-${semesterKey}`} />
+                        </div>
                     </div>
                 )}
             </div>

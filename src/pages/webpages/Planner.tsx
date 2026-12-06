@@ -9,13 +9,14 @@ import YearBlock from "@/components/PlannerComponents/YearBlock";
 import ExemptionRow from "@/components/PlannerComponents/ExemptionRow";
 import { usePlannerStore } from "@/store/usePlannerStore";
 import { formatPlannerBoard } from "@/utils/plannerUtils/plannerFormatters";
-import { getPlannerModules } from "@/services/plannerDB";
+import { getPlannerModules, getPlannerSettings } from "@/services/plannerDB";
 
 import { FocusModeProvider, useFocusModeContext } from "@/context/FocusModeContext";
 import { FocusModeGuide } from "@/components/PlannerComponents/FocusModeGuide";
 import { useDragScroll } from "@/hooks/PlannerHooks/useDragScroll";
 import { usePlannerDragAndDrop } from "@/hooks/PlannerHooks/usePlannerDragAndDrop";
 import GlobalStatistics from "@/components/PlannerComponents/GlobalStatistics";
+import DegreeSettings from "@/components/PlannerComponents/DegreeSettings";
 
 const YEARS = Array.from({ length: TOTAL_PLANNER_YEARS }, (_, i) => i + 1);
 
@@ -28,8 +29,8 @@ function PlannerContent() {
 
     return (
         <div className="flex flex-col flex-1 min-h-0 min-w-0 space-y-4 pt-1 px-6 pb-2 w-full">
-            <div className="flex justify-between items-end shrink-0 border-b border-border/50 pb-2">
-                <div className="flex items-center gap-6">
+            <div className="flex flex-wrap justify-between items-end gap-4 shrink-0 border-b border-border/50 pb-2">
+                <div className="flex flex-wrap items-center gap-4">
                     <h1
                         className="text-3xl font-bold tracking-tight"
                         style={{ fontFamily: "Bahnschrift, sans-serif", color: "#56A58B" }}
@@ -57,6 +58,8 @@ function PlannerContent() {
                 <GlobalStatistics />
             </div>
 
+            <DegreeSettings />
+
             {/* Horizontal Scroll Container */}
             {/* flex-1 lets it fill the rest of the screen, overflow-x-auto enables the single scrollbar */}
             <div
@@ -75,22 +78,33 @@ function PlannerContent() {
 
 export default function Planner() {
     const setBoard = usePlannerStore((state) => state.setBoard);
+    const setSettings = usePlannerStore((state) => state.setSettings);
     const { handleDragUpdate, handleDragEnd } = usePlannerDragAndDrop();
 
     // Loading the Planner Board
-    const { isLoading } = useQuery({
+    const boardQuery = useQuery({
         queryKey: ["plannerBoard"],
-        queryFn: async () => {
+        queryFn: async ({ signal }) => {
             const rows = await getPlannerModules();
             const formattedBoard = formatPlannerBoard(rows);
-            setBoard(formattedBoard);
+            if (!signal.aborted) setBoard(formattedBoard);
             return formattedBoard;
         },
         staleTime: 1000 * 60 * 5,
     });
 
+    const settingsQuery = useQuery({
+        queryKey: ["plannerSettings"],
+        queryFn: async ({ signal }) => {
+            const settings = await getPlannerSettings();
+            if (!signal.aborted) setSettings(settings);
+            return settings;
+        },
+        staleTime: 1000 * 60 * 5,
+    });
+
     // Loading
-    if (isLoading) {
+    if (boardQuery.isLoading || settingsQuery.isLoading) {
         return (
             <div
                 data-testid="planner-loading-screen"
@@ -100,6 +114,22 @@ export default function Planner() {
                 <span className="ml-3 mt-4 text-base font-medium text-muted-foreground">
                     Loading planner data...
                 </span>
+            </div>
+        );
+    }
+
+    if (boardQuery.isError || settingsQuery.isError) {
+        return (
+            <div role="alert" className="flex flex-col items-center justify-center gap-4 p-8">
+                <p>Unable to load your planner. Please try again.</p>
+                <Button
+                    onClick={() => {
+                        void boardQuery.refetch();
+                        void settingsQuery.refetch();
+                    }}
+                >
+                    Retry
+                </Button>
             </div>
         );
     }
