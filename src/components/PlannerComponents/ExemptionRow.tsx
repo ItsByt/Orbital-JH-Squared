@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/utils/generalUtils/getErrorMessage";
 import { calculateStatistics } from "@/utils/plannerUtils/gpaCalculator";
+import GpaSummary from "./GpaSummary";
 
 export default function ExemptionRow() {
     const queryClient = useQueryClient();
@@ -105,14 +106,9 @@ export default function ExemptionRow() {
                             {exemptionCount} Courses / {exemptionUnits} Units
                         </span>
 
-                        {stats.gpa !== null && (
-                            <>
-                                <span className="text-zinc-500 dark:text-zinc-400 mx-1.5">•</span>
-                                <span className="text-xs font-bold text-[#56A58B]">
-                                    GPA: {stats.gpa.toFixed(2)}
-                                </span>
-                            </>
-                        )}
+                        <div className="text-xs mt-1">
+                            <GpaSummary modules={includedModules} testId="exemption-gpa" />
+                        </div>
 
                         {stats.suUsedCount > 0 && (
                             <>

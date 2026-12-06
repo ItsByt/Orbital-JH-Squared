@@ -16,6 +16,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { calculateStatistics } from "@/utils/plannerUtils/gpaCalculator";
+import GpaSummary from "./GpaSummary";
 
 interface YearBlockProps {
     yearNum: number;
@@ -48,7 +49,7 @@ export default function YearBlock({ yearNum }: YearBlockProps) {
         };
     }, [board, yearNum]);
 
-    const progressiveStats = useMemo(() => {
+    const progressiveModules = useMemo(() => {
         const allProgressiveModules = Object.entries(board).flatMap(([key, semModules]) => {
             // Progressive Stats include Exemptions
             if (isExemptionKey(key)) return semModules;
@@ -63,7 +64,7 @@ export default function YearBlock({ yearNum }: YearBlockProps) {
             return [];
         });
 
-        return calculateStatistics(allProgressiveModules);
+        return allProgressiveModules;
     }, [board, yearNum]);
 
     const isVisible = (suffix: string) => visibleCustomColumns.includes(`Y${yearNum}${suffix}`);
@@ -115,14 +116,13 @@ export default function YearBlock({ yearNum }: YearBlockProps) {
                     </div>
 
                     {/* Bottom line: Progressive GPA */}
-                    {progressiveStats.gpa !== null && (
-                        <div
-                            data-testid={`year-gpa-${yearNum}`}
-                            className="text-right text-[13px] font-bold text-[#56A58B] tracking-wide"
-                        >
-                            Cumulative GPA: {progressiveStats.gpa.toFixed(2)}
-                        </div>
-                    )}
+                    <div className="text-right text-[13px] tracking-wide max-w-80">
+                        <GpaSummary
+                            modules={progressiveModules}
+                            label="Cumulative GPA"
+                            testId={`year-gpa-${yearNum}`}
+                        />
+                    </div>
 
                     {/* Adding Special Terms */}
                     {hiddenCustomTerms.length > 0 && (

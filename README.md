@@ -1,3 +1,9 @@
+# Planner database setup
+
+Before running the double-degree GPA planner, apply the Supabase migration described in
+[supabase/README.md](supabase/README.md). It adds saved degree names, GPA tracking mode,
+and per-module degree assignments. Apply it before deploying the updated frontend.
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

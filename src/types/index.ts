@@ -67,6 +67,16 @@ export interface DisplayLesson {
     color?: string;
 }
 
+export type DegreeId = "degree1" | "degree2";
+export type DegreeAssignment = DegreeId | "both";
+export type GpaTrackingMode = "single" | "double";
+
+export interface PlannerSettings {
+    gpaTrackingMode: GpaTrackingMode;
+    degree1Name: string;
+    degree2Name: string;
+}
+
 //Details for modules added to the Planner
 export interface PlannerModule {
     moduleCode: string;
@@ -79,6 +89,7 @@ export interface PlannerModule {
     hidePreReqWarning: boolean;
     isCustom: boolean;
     grade?: string; // Optional to allow for no grade
+    degreeAssignment?: DegreeAssignment; // Older modules default to both degrees
 }
 
 //Details for Planner modules stored in supabase
@@ -97,6 +108,7 @@ export interface SavedPlannerRow {
     hide_pre_req_warning: boolean;
     is_custom: boolean;
     grade?: string | null; // Optional to allow for no grade
+    degree_assignment?: DegreeAssignment | null;
 }
 
 // Cohort Requirements for PreReqTree

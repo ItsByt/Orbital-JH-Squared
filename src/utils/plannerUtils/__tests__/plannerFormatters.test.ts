@@ -44,6 +44,7 @@ describe("Planner Formatters Utilities", () => {
             expect(result.availableSemesters).toEqual([1, 2]);
             expect(result.isExemption).toBe(false);
             expect(result.isCustom).toBe(false);
+            expect(result.degreeAssignment).toBe("both");
         });
     });
 
@@ -70,6 +71,7 @@ describe("Planner Formatters Utilities", () => {
             expect(result.moduleCode).toBe("MA2002");
             expect(result.grade).toBe("A");
             expect(result.displayOrder).toBe(1);
+            expect(result.degreeAssignment).toBe("both");
         });
 
         it("should format a PlannerModule back into a Supabase row payload", () => {
@@ -91,6 +93,27 @@ describe("Planner Formatters Utilities", () => {
             expect(result.grade).toBeUndefined(); // Should convert null to undefined
         });
 
+        it.each(["degree1", "degree2", "both"] as const)(
+            "preserves the %s assignment when saving, loading, or moving a module",
+            (assignment) => {
+                const module = formatToPlannerModule({ ...mockRow, degree_assignment: assignment });
+                const payload = formatForPlannerDatabase("user-123", module, 2, 2);
+                expect(payload.degree_assignment).toBe(assignment);
+                expect(formatToPlannerModule({ ...mockRow, ...payload }).degreeAssignment).toBe(
+                    assignment
+                );
+            }
+        );
+
+        it("defaults a null database assignment and an unset client assignment to both", () => {
+            const module = formatToPlannerModule({ ...mockRow, degree_assignment: null });
+            expect(module.degreeAssignment).toBe("both");
+            delete module.degreeAssignment;
+            expect(formatForPlannerDatabase("user-123", module, 1, 1).degree_assignment).toBe(
+                "both"
+            );
+        });
+
         it("should handle undefined grades safely in formatForPlannerDatabase", () => {
             const modWithUndefinedGrade = {
                 ...formatToPlannerModule(mockRow),
@@ -109,6 +132,7 @@ describe("Planner Formatters Utilities", () => {
             expect(result.isCustom).toBe(true);
             expect(result.hidePreReqWarning).toBe(true);
             expect(result.availableSemesters).toEqual([]);
+            expect(result.degreeAssignment).toBe("both");
         });
     });
 

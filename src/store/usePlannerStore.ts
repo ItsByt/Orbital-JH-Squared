@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import type { PlannerModule } from "@/types";
+import type { DegreeAssignment, PlannerModule, PlannerSettings } from "@/types";
+import { DEFAULT_PLANNER_SETTINGS } from "@/config/planner";
 import { generateEmptyBoard } from "@/utils/plannerUtils/plannerFormatters";
 import { isExemptionKey, isCustomSemesterKey } from "@/utils/plannerUtils/semesterKeyUtils";
 
@@ -7,9 +8,13 @@ const initialState = {
     board: generateEmptyBoard(),
     dragState: { draggingModuleCode: null as string | null, isOverInvalidSem: false },
     visibleCustomColumns: [] as string[],
+    settings: { ...DEFAULT_PLANNER_SETTINGS },
 };
 
 interface PlannerState {
+    settings: PlannerSettings;
+    setSettings: (settings: PlannerSettings) => void;
+    setModuleDegree: (moduleCode: string, assignment: DegreeAssignment) => void;
     // board key format: "Y1S1"
     board: Record<string, PlannerModule[]>;
     dragState: { draggingModuleCode: string | null; isOverInvalidSem: boolean };
@@ -38,6 +43,21 @@ interface PlannerState {
 
 export const usePlannerStore = create<PlannerState>((set) => ({
     ...initialState,
+
+    setSettings: (settings) => set({ settings }),
+
+    // Locate by code so an in-flight save/rollback also works after a module is moved.
+    setModuleDegree: (moduleCode, degreeAssignment) =>
+        set((state) => ({
+            board: Object.fromEntries(
+                Object.entries(state.board).map(([key, modules]) => [
+                    key,
+                    modules.map((mod) =>
+                        mod.moduleCode === moduleCode ? { ...mod, degreeAssignment } : mod
+                    ),
+                ])
+            ),
+        })),
 
     setBoard: (board) =>
         set((state) => {
@@ -155,6 +175,7 @@ export const usePlannerStore = create<PlannerState>((set) => ({
             board: generateEmptyBoard(),
             dragState: { draggingModuleCode: null, isOverInvalidSem: false },
             visibleCustomColumns: [],
+            settings: { ...DEFAULT_PLANNER_SETTINGS },
         }),
 
     setModuleGrade: (semesterKey, moduleCode, grade) =>
